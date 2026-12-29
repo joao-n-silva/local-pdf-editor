@@ -1,0 +1,49 @@
+{
+  "name": "local-pdf-editor-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "desktopName": "local-pdf-editor.desktop",
+  "description": "Standalone Linux wrapper for the Local PDF Editor shared workspace",
+  "author": "Joao Nuno Silva",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "io.github.joao-n-silva.local-pdf-editor",
+    "productName": "Local PDF Editor",
+    "artifactName": "Local-PDF-Editor-${version}-${arch}.${ext}",
+    "files": [
+      "main.js",
+      "preload.js",
+      "build/icon.png"
+    ],
+    "extraResources": [
+      {
+        "from": "../extension",
+        "to": "extension"
+      }
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Office",
+      "icon": "build/icons",
+      "executableName": "local-pdf-editor",
+      "syncDesktopName": true,
+      "mimeTypes": [
+        "application/pdf"
+      ]
+    }
+  }
+}

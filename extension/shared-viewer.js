@@ -1,5 +1,6 @@
 const tabs = document.getElementById("tabs");
 const documents = document.getElementById("documents");
+const browserApi = window.electronEditor?.chrome || window.chrome;
 const library = document.getElementById("library");
 const openedFiles = document.getElementById("opened-files");
 const editedFiles = document.getElementById("edited-files");
@@ -19,7 +20,7 @@ function fileName(fileUrl, displayName = "") {
 }
 
 function viewerUrl(fileUrl, displayName = "") {
-  const url = new URL(chrome.runtime.getURL("pdfjs/web/viewer.html"));
+  const url = new URL(browserApi.runtime.getURL("pdfjs/web/viewer.html"));
   url.searchParams.set("localFile", fileUrl);
   if (displayName) url.searchParams.set("fileName", displayName);
   url.searchParams.set("sharedWindow", "1");
@@ -134,22 +135,22 @@ function addDocument(fileUrl, displayName = "", objectUrl = false) {
 }
 
 window.addEventListener("message", event => {
-  if (event.origin !== chrome.runtime.getURL("").replace(/\/$/, "")) return;
+  if (!window.electronEditor?.isDesktop &&
+      event.origin !== browserApi.runtime.getURL("").replace(/\/$/, "")) return;
+  if (event.data?.type !== "close-shared-pdf") return;
   const documentRecord = [...documentsByUrl.values()]
     .find(item => item.frame.contentWindow === event.source);
   if (!documentRecord) return;
-  if (event.data?.type === "close-shared-pdf") {
-    close(documentRecord);
-  }
+  close(documentRecord);
 });
 
-chrome.storage.onChanged.addListener((changes, areaName) => {
+browserApi.storage.onChanged.addListener((changes, areaName) => {
   if (areaName !== "local" || !changes[HISTORY_KEY]) return;
   editedHistory = changes[HISTORY_KEY].newValue || [];
   renderLibrary();
 });
 
-chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+browserApi.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.type !== "add-shared-pdf" || !sender.id) return;
   try {
     const result = addDocument(message.fileUrl);
@@ -184,7 +185,7 @@ fileInput.addEventListener("change", () => {
 });
 
 (async () => {
-  editedHistory = (await chrome.storage.local.get(HISTORY_KEY))[HISTORY_KEY] || [];
+  editedHistory = (await browserApi.storage.local.get(HISTORY_KEY))[HISTORY_KEY] || [];
   const initialFile = new URL(location.href).searchParams.get("localFile");
   if (initialFile) addDocument(initialFile);
   else setLibraryActive(true);

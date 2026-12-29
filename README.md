@@ -97,6 +97,18 @@ The list shows counts, not annotation contents. The custom note and existing-
 annotation deletion features are session-only. Password-protected PDFs and PDFs
 with digital signatures have not been tested.
 
+## Desktop application
+
+The Electron wrapper in [electron-app/](./electron-app/) runs the same
+toolbar-free shared workspace as an independent Linux application. It keeps a
+single native window and preserves the existing PDF editing controls.
+
+```bash
+cd electron-app
+npm install
+npm start
+```
+
 ## Dependencies
 
 - PDF.js 6.5.438 (Apache-2.0) is bundled in `extension/pdfjs`. Its

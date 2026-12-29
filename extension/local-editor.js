@@ -1,6 +1,7 @@
 import { PDFViewerApplication as app, PDFViewerApplicationConstants as constants, PDFViewerApplicationOptions as options } from "./pdfjs/web/viewer.mjs";
 import { AnnotationEditorParamsType, AnnotationEditorType } from "./pdfjs/build/pdf.mjs";
 
+const browserApi = window.electronEditor?.chrome || window.chrome;
 const { PDFDocument, PDFName, PDFArray, PDFDict, PDFHexString, PDFRef } = globalThis.PDFLib;
 let stickyNotes = [];
 const existingNotes = new Map();
@@ -48,7 +49,7 @@ function showStatus(text) {
 function markSharedFileEdited() {
   if (window.parent === window ||
       new URL(location.href).searchParams.get("sharedWindow") !== "1") return;
-  chrome.runtime.sendMessage({
+  browserApi.runtime.sendMessage({
     type: "record-shared-pdf-edit",
     fileUrl: localFile,
     fileName: originalName
@@ -86,7 +87,7 @@ async function setupFullscreenButton() {
     refreshTimer = setTimeout(async () => {
       if (changing) return;
       try {
-        updateState(await chrome.windows.getCurrent());
+        updateState(await browserApi.windows.getCurrent());
       } catch (error) {
         showStatus(`Could not check fullscreen: ${error.message}`);
         console.error("Could not check fullscreen:", error);
@@ -94,8 +95,8 @@ async function setupFullscreenButton() {
     }, 150);
   }
   try {
-    updateState(await chrome.windows.getCurrent());
-    chrome.windows.onBoundsChanged.addListener((windowInfo) => {
+    updateState(await browserApi.windows.getCurrent());
+    browserApi.windows.onBoundsChanged.addListener((windowInfo) => {
       if (windowInfo.id === windowId) scheduleRefresh();
     });
     window.addEventListener("resize", scheduleRefresh);
@@ -110,10 +111,10 @@ async function setupFullscreenButton() {
     button.disabled = true;
     changing = true;
     try {
-      const current = await chrome.windows.getCurrent();
+      const current = await browserApi.windows.getCurrent();
       updateState(current);
       const state = current.state === "fullscreen" ? previousState : "fullscreen";
-      updateState(await chrome.windows.update(windowId, { state }));
+      updateState(await browserApi.windows.update(windowId, { state }));
     } catch (error) {
       showStatus(`Could not change fullscreen: ${error.message}`);
       console.error("Could not change fullscreen:", error);
@@ -131,14 +132,14 @@ async function closeDocument() {
     window.parent.postMessage({
       type: "close-shared-pdf",
       fileUrl: localFile
-    }, chrome.runtime.getURL("").replace(/\/$/, ""));
+    }, window.electronEditor?.isDesktop ? "*" : browserApi.runtime.getURL("").replace(/\/$/, ""));
     return;
   }
   try {
-    const tab = await chrome.tabs.getCurrent();
+    const tab = await browserApi.tabs.getCurrent();
     if (tab?.id == null) throw new Error("Could not identify the document tab.");
     closingDocument = true;
-    await chrome.tabs.remove(tab.id);
+    await browserApi.tabs.remove(tab.id);
   } catch (error) {
     closingDocument = false;
     showStatus(`Could not close the document: ${error.message}`);

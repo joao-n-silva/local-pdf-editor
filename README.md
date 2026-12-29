@@ -8,10 +8,19 @@ locally in the browser.
 
 1. Open `chrome://extensions` and enable **Developer mode**.
 2. Select **Load unpacked** and choose the `extension` folder.
-3. Pin the extension if needed, then click its toolbar button to open the viewer.
-4. Use PDF.js's normal **Open file** control or file drag-and-drop to load a PDF.
+3. Open the extension's **Details** and enable **Allow access to file URLs**.
+4. Open a local `.pdf` file in Chrome, or reload a PDF tab that is already open.
+   A destination prompt asks whether to open the PDF in:
+   - **New window**: a separate window for only that PDF.
+   - **Same window**: the current tab in its existing window.
+   - **Shared window**: the toolbar-free popup window that groups all PDFs
+     opened with this option in a custom PDF tab strip. Its non-closable
+     leftmost **Library** tab lists the currently open and previously edited
+     files. Use **Open PDF** in the Library to select a local file and add it
+     directly to the shared window.
 
-The extension does not intercept local PDF tabs or require access to file URLs.
+Other websites and online PDFs are not redirected. PDF.js's **Open file**
+control and drag-and-drop continue to work inside the viewer.
 
 ## Use
 

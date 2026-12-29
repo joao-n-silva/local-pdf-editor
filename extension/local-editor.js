@@ -45,6 +45,16 @@ function showStatus(text) {
   document.getElementById("localStatus").textContent = text;
 }
 
+function markSharedFileEdited() {
+  if (window.parent === window ||
+      new URL(location.href).searchParams.get("sharedWindow") !== "1") return;
+  chrome.runtime.sendMessage({
+    type: "record-shared-pdf-edit",
+    fileUrl: localFile,
+    fileName: originalName
+  }).catch(error => console.error("Could not update the edited PDF history:", error));
+}
+
 function hasUnsavedChanges() {
   const draftChanged = noteDraft && document.getElementById("localNoteText").value !== noteDraft.note.text;
   return pdfDirty || stickyDeletionDirty || draftChanged ||
@@ -116,6 +126,14 @@ async function setupFullscreenButton() {
 }
 
 async function closeDocument() {
+  if (window.parent !== window &&
+      new URL(location.href).searchParams.get("sharedWindow") === "1") {
+    window.parent.postMessage({
+      type: "close-shared-pdf",
+      fileUrl: localFile
+    }, chrome.runtime.getURL("").replace(/\/$/, ""));
+    return;
+  }
   try {
     const tab = await chrome.tabs.getCurrent();
     if (tab?.id == null) throw new Error("Could not identify the document tab.");
@@ -131,7 +149,8 @@ async function closeDocument() {
 function isLocalPdf(value) {
   try {
     const url = new URL(value);
-    return url.protocol === "file:" && url.pathname.toLowerCase().endsWith(".pdf");
+    return (url.protocol === "file:" && url.pathname.toLowerCase().endsWith(".pdf")) ||
+      url.protocol === "blob:";
   } catch {
     return false;
   }
@@ -466,6 +485,7 @@ function setupEraser() {
       hits.forEach(editor => manager.toggleSelected(editor));
       manager.delete();
       pdfDirty = true;
+      markSharedFileEdited();
     }
     return { point, changed: hits.length > 0 };
   }
@@ -906,6 +926,7 @@ async function deleteSelectedAnnotation() {
       if (index < 0) throw new Error("The selected sticky note is no longer available.");
       stickyNotes.splice(index, 1);
       stickyDeletionDirty = true;
+      markSharedFileEdited();
       drawMarkers();
     } else if (selected.editor) {
       const manager = app.pdfViewer._layerProperties.annotationEditorUIManager;
@@ -941,6 +962,7 @@ async function deleteSelectedAnnotation() {
       updateDeletedAnnotationElements();
       requestAnimationFrame(updateDeletedAnnotationElements);
       pdfDirty = true;
+      markSharedFileEdited();
     } else if (selected.id) {
       if (!/^[1-9]\d*R(?:[1-9]\d*)?$/.test(selected.id)) {
         throw new Error("This annotation uses an unsupported direct PDF object.");
@@ -967,6 +989,7 @@ async function deleteSelectedAnnotation() {
       if (!found) throw new Error("The selected annotation could not be found in the PDF.");
       deletedAnnotations.set(`${selected.pageIndex}:${selected.id}`, { pageIndex: selected.pageIndex, id: selected.id });
       stickyDeletionDirty = true;
+      markSharedFileEdited();
       updateDeletedAnnotationElements();
     } else {
       throw new Error("The selected annotation cannot be deleted.");
@@ -1281,6 +1304,7 @@ async function initialize() {
       if (!manager) return showStatus("Open a local PDF first.");
       manager[action]();
       pdfDirty = true;
+      markSharedFileEdited();
       selectedAnnotation = null;
       selectionRequest++;
       drawAnnotationSelection();
@@ -1365,6 +1389,7 @@ async function initialize() {
         stickyNotes.splice(index, 1);
       }
       stickyDeletionDirty = true;
+      markSharedFileEdited();
     }
     closeNoteEditor();
     document.getElementById("localSticky").focus();
@@ -1386,6 +1411,7 @@ async function initialize() {
     if (isNew || note.text !== text) {
       note.text = text;
       note.dirty = true;
+      markSharedFileEdited();
       if (note.key) note.modified = true;
       if (isNew) stickyNotes.push(note);
       drawMarkers();
@@ -1560,7 +1586,8 @@ async function initialize() {
     return;
   }
   try {
-    originalName = decodeURIComponent(new URL(localFile).pathname.split("/").pop());
+    originalName = new URL(location.href).searchParams.get("fileName") ||
+      decodeURIComponent(new URL(localFile).pathname.split("/").pop());
     showStatus("");
     const response = await fetch(localFile);
     if (!response.ok) throw new Error(`Could not read file (status ${response.status}).`);
@@ -1570,6 +1597,7 @@ async function initialize() {
       const onSetModified = storage.onSetModified;
       storage.onSetModified = () => {
         pdfDirty = true;
+        markSharedFileEdited();
         onSetModified?.();
       };
     }, { once: true });

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PDF Editor</title>
+    <link rel="stylesheet" href="shared-viewer.css">
+    <script src="shared-viewer.js" defer></script>
+  </head>
+  <body>
+    <div id="tabs" role="tablist" aria-label="Open PDFs"></div>
+    <div id="documents">
+      <main id="library" aria-labelledby="library-title">
+        <div class="library-header">
+          <h1 id="library-title">PDF Library</h1>
+          <button id="open-pdf" type="button">Open PDF</button>
+          <input id="pdf-file" type="file" accept=".pdf,application/pdf" hidden>
+        </div>
+        <section>
+          <h2>Opened files</h2>
+          <ul id="opened-files"></ul>
+          <p id="opened-empty">No PDFs are currently open.</p>
+        </section>
+        <section>
+          <h2>Previously edited files</h2>
+          <ul id="edited-files"></ul>
+          <p id="edited-empty">No edited PDF files yet.</p>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
   "name": "Local PDF Editor",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Open and annotate local PDFs in a Chrome PDF.js viewer.",
-  "permissions": ["tabs", "webNavigation"],
+  "permissions": ["tabs", "webNavigation", "storage"],
   "host_permissions": ["file:///*"],
   "background": { "service_worker": "background.js" }
 }

@@ -1,0 +1,81 @@
+:root {
+  color-scheme: light dark;
+  font: 14px/1.4 system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  min-width: 360px;
+  color: light-dark(#202124, #e8eaed);
+  background: light-dark(#f8f9fa, #202124);
+}
+
+main {
+  box-sizing: border-box;
+  padding: 22px;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+.file-name {
+  margin: 0 0 16px;
+  overflow: hidden;
+  color: light-dark(#5f6368, #bdc1c6);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.destinations {
+  display: grid;
+  gap: 8px;
+}
+
+.destinations button,
+.cancel {
+  border: 1px solid light-dark(#dadce0, #5f6368);
+  border-radius: 7px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.destinations button {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  color: inherit;
+  background: light-dark(#fff, #303134);
+  text-align: start;
+}
+
+.destinations button:hover,
+.destinations button:focus-visible {
+  border-color: #1a73e8;
+  background: light-dark(#e8f0fe, #253858);
+  outline: none;
+}
+
+.destinations span {
+  color: light-dark(#5f6368, #bdc1c6);
+}
+
+#error {
+  min-height: 20px;
+  margin: 10px 0 0;
+  color: #d93025;
+}
+
+.cancel {
+  float: right;
+  margin-top: 2px;
+  padding: 6px 14px;
+  color: inherit;
+  background: transparent;
+}
+
+button:disabled {
+  cursor: wait;
+  opacity: .6;
+}

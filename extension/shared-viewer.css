@@ -1,0 +1,173 @@
+:root {
+  color-scheme: light dark;
+  font: 13px system-ui, sans-serif;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #e5e5e5;
+}
+
+#tabs {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  display: flex;
+  height: 34px;
+  gap: 2px;
+  padding: 4px 6px 0;
+  box-sizing: border-box;
+  overflow-x: auto;
+  overflow-y: hidden;
+  background: #d0d0d0;
+  scrollbar-width: thin;
+}
+
+.library-tab {
+  min-width: 96px;
+  max-width: 96px;
+}
+
+.pdf-tab {
+  display: flex;
+  min-width: 140px;
+  max-width: 260px;
+  align-items: center;
+  border: 1px solid #aaa;
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+  background: #c7c7c7;
+  color: #222;
+}
+
+.pdf-tab.active {
+  background: #f2f2f2;
+}
+
+.pdf-tab-select,
+.pdf-tab-close {
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pdf-tab-select {
+  min-width: 0;
+  flex: 1;
+  padding-inline: 10px;
+  overflow: hidden;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pdf-tab-close {
+  width: 28px;
+  font-size: 18px;
+}
+
+.pdf-tab-select:hover,
+.pdf-tab-close:hover,
+.pdf-tab-select:focus-visible,
+.pdf-tab-close:focus-visible {
+  background: #dedede;
+  outline: 0;
+}
+
+#documents {
+  position: absolute;
+  inset: 34px 0 0;
+}
+
+.document-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.document-frame[hidden] {
+  display: none;
+}
+
+#library {
+  box-sizing: border-box;
+  height: 100%;
+  padding: 28px clamp(20px, 5vw, 64px);
+  overflow: auto;
+  color: #202124;
+  background: #f2f2f2;
+}
+
+#library[hidden] {
+  display: none;
+}
+
+#library h1 {
+  margin: 0;
+  font-size: 26px;
+}
+
+.library-header {
+  display: flex;
+  max-width: 900px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  gap: 16px;
+}
+
+#open-pdf {
+  padding: 8px 15px;
+  border: 1px solid #174ea6;
+  border-radius: 6px;
+  background: #174ea6;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+#open-pdf:hover,
+#open-pdf:focus-visible {
+  background: #0b3f91;
+}
+
+#library section {
+  max-width: 900px;
+  margin-bottom: 28px;
+  padding: 18px 20px;
+  border: 1px solid #c7c7c7;
+  border-radius: 8px;
+  background: #fff;
+}
+
+#library h2 {
+  margin: 0 0 12px;
+  font-size: 17px;
+}
+
+#library ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#library li {
+  padding: 9px 0;
+  border-top: 1px solid #e0e0e0;
+  overflow-wrap: anywhere;
+}
+
+#library p {
+  margin: 0;
+  color: #5f6368;
+}

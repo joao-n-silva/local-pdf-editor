@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Open PDF</title>
+    <link rel="stylesheet" href="open-destination.css">
+    <script src="open-destination.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <h1>Open PDF</h1>
+      <p id="fileName" class="file-name">Where should this PDF be opened?</p>
+      <div class="destinations">
+        <button type="button" data-destination="new-window">
+          <strong>New window</strong>
+          <span>Open this PDF in its own window.</span>
+        </button>
+        <button type="button" data-destination="same-window">
+          <strong>Same window</strong>
+          <span>Replace the current tab in its existing window.</span>
+        </button>
+        <button type="button" data-destination="shared-window">
+          <strong>Shared window</strong>
+          <span>Add this PDF as a tab in the shared toolbar-free PDF window.</span>
+        </button>
+      </div>
+      <p id="error" role="alert"></p>
+      <button id="cancel" class="cancel" type="button">Cancel</button>
+    </main>
+  </body>
+</html>

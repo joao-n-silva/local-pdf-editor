@@ -3,8 +3,17 @@
   "version": "0.1.0",
   "private": true,
   "desktopName": "local-pdf-editor.desktop",
-  "description": "Standalone Linux wrapper for the Local PDF Editor shared workspace",
-  "author": "Joao Nuno Silva",
+  "description": "Local-first PDF annotation application for Linux and Windows",
+  "author": "João Nuno de Oliveira e Silva",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/joao-n-silva/local-pdf-editor.git"
+  },
+  "homepage": "https://github.com/joao-n-silva/local-pdf-editor",
+  "bugs": {
+    "url": "https://github.com/joao-n-silva/local-pdf-editor/issues"
+  },
   "main": "main.js",
   "scripts": {
     "start": "electron .",

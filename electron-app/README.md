@@ -33,6 +33,46 @@ npm run dist:linux
 Packaging targets an AppImage with its own Linux desktop name and application
 icon. The generated artifact is written to `dist/`.
 
+#### Linux application menu
+
+From the repository root, install the AppImage and icon into per-user Linux
+directories:
+
+```bash
+mkdir -p "$HOME/.local/bin"
+cp electron-app/dist/Local-PDF-Editor-0.1.0-x86_64.AppImage \
+  "$HOME/.local/bin/local-pdf-editor.AppImage"
+chmod +x "$HOME/.local/bin/local-pdf-editor.AppImage"
+
+mkdir -p "$HOME/.local/share/icons/hicolor/512x512/apps"
+cp electron-app/build/icon.png \
+  "$HOME/.local/share/icons/hicolor/512x512/apps/local-pdf-editor.png"
+```
+
+Create `$HOME/.local/share/applications/local-pdf-editor.desktop` with:
+
+```ini
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Local PDF Editor
+Comment=View and annotate PDF files
+Exec=/home/USER/.local/bin/local-pdf-editor.AppImage %F
+Icon=local-pdf-editor
+Terminal=false
+Categories=Office;Viewer;
+MimeType=application/pdf;
+StartupWMClass=local-pdf-editor
+```
+
+Replace `/home/USER` with the output of `echo "$HOME"`, then refresh the desktop
+database:
+
+```bash
+update-desktop-database "$HOME/.local/share/applications"
+gtk-update-icon-cache -f -t "$HOME/.local/share/icons/hicolor" 2>/dev/null || true
+```
+
 ### Windows
 
 Build the MSI on a Windows x64 machine. Install Node.js with npm, then run the

@@ -1,0 +1,12 @@
+Local PDF Editor
+Copyright 2026 João Nuno de Oliveira e Silva
+
+This product includes PDF.js, Copyright Mozilla Foundation, licensed under the
+Apache License, Version 2.0.
+
+This product includes pdf-lib, Copyright 2019 Andrew Dillon, licensed under the
+MIT License.
+
+The Electron desktop build includes Electron, electron-builder, and their
+transitive dependencies. Their licenses are preserved in the installed
+application and package metadata.

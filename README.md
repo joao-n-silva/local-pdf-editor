@@ -31,6 +31,8 @@ control and drag-and-drop continue to work inside the viewer.
 - Use the top toolbar for search, highlighting, text,
   drawing and comments attached to annotations. Page thumbnails show one badge
   with the total number of counted annotations on each annotated page.
+  The document outline shows aggregate badges for annotations within each
+  chapter or section's page range.
   Active toolbar buttons are highlighted in blue. The page-preview sidebar,
   page navigation and zoom controls are in the bottom toolbar.
 - Open the three-dot menu to print the PDF.

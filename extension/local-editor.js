@@ -19,6 +19,9 @@ let originalName = "document.pdf";
 let refreshing = false;
 let refreshPending = false;
 let annotationCounts = new Map();
+let annotationPositions = new Map();
+let outlineBadgeRequest = 0;
+let annotationRefreshTimer = 0;
 let pdfDirty = false;
 let stickyDeletionDirty = false;
 let saving = false;
@@ -1124,6 +1127,7 @@ async function refreshList() {
     const pdf = await PDFDocument.load(bytes, { parseSpeed: Infinity });
     const entries = [];
     const pageCounts = new Map();
+    const pageAnnotationPositions = new Map();
     let total = 0;
     pdf.getPages().forEach((page, pageIndex) => {
       const annotations = page.node.lookupMaybe(PDFName.of("Annots"), PDFArray);
@@ -1134,6 +1138,15 @@ async function refreshList() {
         const subtype = annotation.lookupMaybe(PDFName.of("Subtype"), PDFName)?.decodeText() || "Unknown";
         if (subtype === "Popup" || subtype === "Widget" || subtype === "Link") continue;
         counts.set(subtype, (counts.get(subtype) || 0) + 1);
+        const rect = annotation.lookupMaybe(PDFName.of("Rect"), PDFArray);
+        if (rect?.size() >= 4) {
+          const bottom = rect.lookup(1).asNumber();
+          const top = rect.lookup(3).asNumber();
+          if (!pageAnnotationPositions.has(pageIndex + 1)) {
+            pageAnnotationPositions.set(pageIndex + 1, []);
+          }
+          pageAnnotationPositions.get(pageIndex + 1).push((bottom + top) / 2);
+        }
         total++;
       }
       if (counts.size) {
@@ -1142,7 +1155,9 @@ async function refreshList() {
       }
     });
     annotationCounts = pageCounts;
+    annotationPositions = pageAnnotationPositions;
     updateThumbnailBadges();
+    updateOutlineBadges();
     list.replaceChildren();
     for (const entry of entries) {
       const item = document.createElement("li");
@@ -1172,6 +1187,11 @@ async function refreshList() {
   }
 }
 
+function scheduleAnnotationRefresh() {
+  clearTimeout(annotationRefreshTimer);
+  annotationRefreshTimer = setTimeout(refreshList, 150);
+}
+
 function updateThumbnailBadges() {
   for (const thumbnail of document.querySelectorAll("#thumbnailsView .thumbnail")) {
     const container = thumbnail.querySelector(".thumbnailImageContainer");
@@ -1192,6 +1212,126 @@ function updateThumbnailBadges() {
     badge.textContent = String(count);
     badge.setAttribute("aria-label", `${count} annotation${count === 1 ? "" : "s"}`);
     badge.title = `${count} annotation${count === 1 ? "" : "s"}`;
+  }
+}
+
+async function resolveOutlineDestination(pdf, item) {
+  let destination = item.dest;
+  if (typeof destination === "string") destination = await pdf.getDestination(destination);
+  if (!Array.isArray(destination) || !destination[0]) return null;
+  try {
+    const page = await pdf.getPageIndex(destination[0]) + 1;
+    const view = destination[1]?.name;
+    let y = null;
+    if (view === "XYZ") {
+      y = Number.isFinite(destination[3]) ? destination[3] : null;
+    } else if (view === "FitH" || view === "FitBH") {
+      y = Number.isFinite(destination[2]) ? destination[2] : null;
+    }
+    return { page, y };
+  } catch {
+    return null;
+  }
+}
+
+async function updateOutlineBadges() {
+  const request = ++outlineBadgeRequest;
+  const pdf = app.pdfDocument;
+  const outlineView = document.getElementById("outlinesView");
+  outlineView.querySelectorAll(".localOutlineAnnotationCount").forEach(badge => badge.remove());
+  if (!pdf || !annotationCounts.size) return;
+  try {
+    const outline = await pdf.getOutline();
+    if (request !== outlineBadgeRequest || pdf !== app.pdfDocument || !outline?.length) return;
+    const entries = [];
+    const entryByItem = new WeakMap();
+    const queue = [{ container: outlineView, items: outline, level: 0 }];
+    while (queue.length) {
+      const { container, items, level } = queue.shift();
+      if (!container) continue;
+      const treeItems = [...container.children].filter(element =>
+        element.classList?.contains("treeItem"));
+      items.forEach((item, index) => {
+        const element = treeItems[index];
+        if (!element) return;
+        const entry = {
+          item,
+          anchor: element.querySelector(":scope > a"),
+          level,
+          page: null
+        };
+        entries.push(entry);
+        entryByItem.set(item, entry);
+        if (item.items?.length) {
+          queue.push({
+            container: element.querySelector(":scope > .treeItems"),
+            items: item.items,
+            level: level + 1
+          });
+        }
+      });
+    }
+    await Promise.all(entries.map(async entry => {
+      const destination = await resolveOutlineDestination(pdf, entry.item);
+      entry.page = destination?.page || null;
+      entry.y = destination?.y ?? null;
+    }));
+    if (request !== outlineBadgeRequest || pdf !== app.pdfDocument) return;
+
+    const orderedEntries = [];
+    const collectEntries = items => {
+      for (const item of items) {
+        const entry = entryByItem.get(item);
+        if (entry) orderedEntries.push(entry);
+        if (item.items?.length) collectEntries(item.items);
+      }
+    };
+    collectEntries(outline);
+
+    for (let index = 0; index < orderedEntries.length; index++) {
+      const entry = orderedEntries[index];
+      if (!entry.anchor || !entry.page) continue;
+      let endPage = pdf.numPages;
+      let endY = null;
+      for (let next = index + 1; next < orderedEntries.length; next++) {
+        const nextEntry = orderedEntries[next];
+        if (nextEntry.level <= entry.level && nextEntry.page >= entry.page) {
+          if (nextEntry.page === entry.page) {
+            endPage = entry.page;
+            endY = nextEntry.y;
+          } else if (nextEntry.y != null) {
+            endPage = nextEntry.page;
+            endY = nextEntry.y;
+          } else {
+            endPage = nextEntry.page - 1;
+          }
+          break;
+        }
+      }
+      let count = 0;
+      for (let page = entry.page; page <= endPage; page++) {
+        const positions = annotationPositions.get(page) || [];
+        let matching = positions;
+        if (page === entry.page && entry.y != null) {
+          matching = matching.filter(y => y <= entry.y + 1);
+        }
+        if (page === endPage && endY != null) {
+          matching = matching.filter(y => y > endY + 1);
+        }
+        count += matching.length;
+      }
+      if (!count) continue;
+      const badge = document.createElement("span");
+      badge.className = "localOutlineAnnotationCount";
+      badge.textContent = String(count);
+      badge.title = `${count} annotation${count === 1 ? "" : "s"} in this section`;
+      badge.setAttribute("aria-label", badge.title);
+      entry.anchor.append(badge);
+    }
+  } catch (error) {
+    if (request === outlineBadgeRequest) {
+      console.error("Could not update outline annotation badges:", error);
+    }
   }
 }
 
@@ -1564,6 +1704,7 @@ async function initialize() {
   app.eventBus.on("annotationlayerrendered", updateExistingNoteElements);
   app.eventBus.on("annotationlayerrendered", updateDeletedAnnotationElements);
   app.eventBus.on("editorsrendered", updateDeletedAnnotationElements);
+  app.eventBus.on("outlineloaded", updateOutlineBadges);
   app.eventBus.on("pagesloaded", updateThumbnailBadges);
   let deletedAnnotationFrame = 0;
   new MutationObserver(() => {
@@ -1601,6 +1742,7 @@ async function initialize() {
       storage.onSetModified = () => {
         pdfDirty = true;
         markSharedFileEdited();
+        scheduleAnnotationRefresh();
         onSetModified?.();
       };
     }, { once: true });

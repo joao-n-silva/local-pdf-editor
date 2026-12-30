@@ -25,7 +25,7 @@ let droppedFilesDirectory;
 function appFileArguments(argv) {
   return argv
     .slice(app.isPackaged ? 1 : 2)
-    .filter(value => value.toLowerCase().endsWith(".pdf"))
+    .filter(value => value.toLowerCase().endsWith(".pdf") && !value.startsWith("--"))
     .map(value => pathToFileURL(path.resolve(value)).href);
 }
 

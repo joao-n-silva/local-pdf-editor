@@ -9,7 +9,9 @@
   "scripts": {
     "start": "electron .",
     "pack": "electron-builder --dir",
-    "dist": "electron-builder"
+    "dist": "electron-builder",
+    "dist:linux": "electron-builder --linux AppImage",
+    "dist:win": "electron-builder --win msi --x64"
   },
   "devDependencies": {
     "electron": "^39.0.0",
@@ -22,7 +24,8 @@
     "files": [
       "main.js",
       "preload.js",
-      "build/icon.png"
+      "build/icon.png",
+      "build/icon.ico"
     ],
     "extraResources": [
       {
@@ -44,6 +47,29 @@
       "mimeTypes": [
         "application/pdf"
       ]
+    },
+    "win": {
+      "target": [
+        "msi"
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "Local-PDF-Editor-${version}-${arch}.${ext}",
+      "fileAssociations": [
+        {
+          "ext": "pdf",
+          "name": "PDF Document",
+          "description": "PDF document",
+          "role": "Editor"
+        }
+      ]
+    },
+    "msi": {
+      "oneClick": false,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Local PDF Editor",
+      "warningsAsErrors": false
     }
   }
 }

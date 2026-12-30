@@ -18,6 +18,9 @@ Pass one or more PDF paths to open them in the shared workspace:
 npm start -- /path/to/example.pdf
 ```
 
+PDF files can also be dragged onto the Library or any open PDF viewer. Each
+dropped PDF is added as a separate tab in the shared window.
+
 ## Linux package
 
 ```bash

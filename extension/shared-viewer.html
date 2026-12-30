@@ -18,13 +18,44 @@
         </div>
         <section>
           <h2>Opened files</h2>
-          <ul id="opened-files"></ul>
+          <table class="file-list">
+            <colgroup>
+              <col class="file-name-column">
+              <col class="file-path-column">
+            </colgroup>
+            <thead>
+              <tr>
+                <th><button type="button" data-sort-table="opened" data-sort-key="name">File name</button></th>
+                <th><button type="button" data-sort-table="opened" data-sort-key="path">Path</button></th>
+              </tr>
+            </thead>
+            <tbody id="opened-files"></tbody>
+          </table>
           <p id="opened-empty">No PDFs are currently open.</p>
         </section>
         <section>
-          <h2>Previously edited files</h2>
-          <ul id="edited-files"></ul>
-          <p id="edited-empty">No edited PDF files yet.</p>
+          <div class="section-header">
+            <h2>Previously opened files</h2>
+            <button id="clear-history" type="button">Clear list</button>
+          </div>
+          <table class="file-list">
+            <colgroup>
+              <col class="file-name-column">
+              <col class="file-path-column">
+              <col class="file-date-column">
+              <col class="file-action-column">
+            </colgroup>
+            <thead>
+              <tr>
+                <th><button type="button" data-sort-table="history" data-sort-key="name">File name</button></th>
+                <th><button type="button" data-sort-table="history" data-sort-key="path">Path</button></th>
+                <th><button type="button" data-sort-table="history" data-sort-key="openedAt">Last opened</button></th>
+                <th aria-label="Open file"></th>
+              </tr>
+            </thead>
+            <tbody id="opened-history"></tbody>
+          </table>
+          <p id="history-empty">No previously opened PDF files yet.</p>
         </section>
       </main>
     </div>

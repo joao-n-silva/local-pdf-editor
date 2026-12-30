@@ -15,9 +15,9 @@ locally in the browser.
    - **Same window**: the current tab in its existing window.
    - **Shared window**: the toolbar-free popup window that groups all PDFs
      opened with this option in a custom PDF tab strip. Its non-closable
-     leftmost **Library** tab lists the currently open and previously edited
-     files. Use **Open PDF** in the Library to select a local file and add it
-     directly to the shared window.
+     leftmost **Library** tab lists currently open and previously opened files,
+     with separate file-name and full-path columns. Use **Open PDF** in the
+     Library to select a local file and add it directly to the shared window.
 
 Other websites and online PDFs are not redirected. PDF.js's **Open file**
 control and drag-and-drop continue to work inside the viewer.

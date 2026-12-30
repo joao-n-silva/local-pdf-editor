@@ -12,6 +12,21 @@ body {
   background: #e5e5e5;
 }
 
+body.dragging-file::after {
+  content: "Drop PDF files to add them to the shared window";
+  position: fixed;
+  inset: 42px 18px 18px;
+  z-index: 100000;
+  display: grid;
+  place-items: center;
+  border: 3px dashed #174ea6;
+  border-radius: 14px;
+  background: rgb(227 238 255 / 88%);
+  color: #174ea6;
+  font: 600 22px system-ui, sans-serif;
+  pointer-events: none;
+}
+
 #tabs {
   position: absolute;
   inset: 0 0 auto;
@@ -155,15 +170,134 @@ body {
   font-size: 17px;
 }
 
-#library ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
 }
 
-#library li {
-  padding: 9px 0;
-  border-top: 1px solid #e0e0e0;
+.section-header h2 {
+  margin: 0 0 12px;
+}
+
+#clear-history {
+  margin-bottom: 12px;
+  padding: 5px 10px;
+  border: 1px solid #bdc1c6;
+  border-radius: 5px;
+  background: #fff;
+  color: #202124;
+  font: inherit;
+  cursor: pointer;
+}
+
+.file-list {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+#library section {
+  overflow-x: hidden;
+}
+
+#library th,
+#library td {
+  padding: 9px 10px;
+  border-bottom: 1px solid #e0e0e0;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+#library th {
+  color: #5f6368;
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+#library th button {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+#library th button::after {
+  content: " \21d5";
+  opacity: .45;
+}
+
+#library th button[data-direction="asc"]::after {
+  content: " \25b2";
+  opacity: 1;
+}
+
+#library th button[data-direction="desc"]::after {
+  content: " \25bc";
+  opacity: 1;
+}
+
+.file-name-column {
+  width: 52%;
+}
+
+.file-path-column {
+  width: 100%;
+}
+
+.file-date-column {
+  width: 135px;
+}
+
+.file-action-column {
+  width: 40px;
+}
+
+#library td:nth-child(2) {
+  color: #3c4043;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12px;
+}
+
+#library td:nth-child(3) {
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+#opened-history th:last-child,
+#opened-history td:last-child {
+  width: 40px;
+  padding-inline: 0;
+  box-sizing: border-box;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.open-history-file {
+  display: inline-block;
+  width: auto;
+  max-width: none;
+  padding: 4px 5px;
+  box-sizing: border-box;
+  border: 1px solid #174ea6;
+  border-radius: 4px;
+  background: #fff;
+  color: #174ea6;
+  font: inherit;
+  cursor: pointer;
+}
+
+#library tr:last-child td {
+  border-bottom: 0;
+}
+
+#library td {
   overflow-wrap: anywhere;
 }
 

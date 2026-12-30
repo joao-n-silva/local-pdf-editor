@@ -1517,7 +1517,9 @@ async function initialize() {
       if (!event.dataTransfer?.types.includes("Files")) return;
       event.preventDefault();
       event.stopImmediatePropagation();
-      if (type === "drop") showStatus("Open another local PDF in a new Chrome tab.");
+      if (type === "drop" && !window.electronEditor?.isDesktop) {
+        showStatus("Open another local PDF in a new Chrome tab.");
+      }
     }, true);
   }
   for (const id of ["downloadButton", "secondaryDownload"]) {

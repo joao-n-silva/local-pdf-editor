@@ -1,22 +1,26 @@
 const path = require("node:path");
-const { pathToFileURL } = require("node:url");
+const os = require("node:os");
+const { randomUUID } = require("node:crypto");
+const { pathToFileURL, fileURLToPath } = require("node:url");
 const fs = require("node:fs/promises");
 const {
   app,
   BrowserWindow,
   ipcMain,
-  nativeImage
+  nativeImage,
+  dialog
 } = require("electron");
 
 const EXTENSION_ROOT = app.isPackaged
   ? path.join(process.resourcesPath, "extension")
   : path.resolve(__dirname, "..", "extension");
 const SHARED_VIEWER = path.join(EXTENSION_ROOT, "shared-viewer.html");
-const HISTORY_KEY = "shared-pdf-edited-files";
-const historyPath = path.join(app.getPath("userData"), "edited-files.json");
+const HISTORY_KEY = "shared-pdf-opened-files";
+const historyPath = path.join(app.getPath("userData"), "opened-files.json");
 let mainWindow;
 let pendingFiles = [];
 let writeQueue = Promise.resolve();
+let droppedFilesDirectory;
 
 function appFileArguments(argv) {
   return argv
@@ -176,8 +180,8 @@ ipcMain.handle("set-window-state", (_event, update) => {
   }
   return windowState();
 });
-ipcMain.handle("get-edited-files", async () => ({ [HISTORY_KEY]: await readHistory() }));
-ipcMain.handle("set-edited-files", async (_event, history) => {
+ipcMain.handle("get-opened-files", async () => ({ [HISTORY_KEY]: await readHistory() }));
+ipcMain.handle("set-opened-files", async (_event, history) => {
   return enqueueHistoryUpdate(async () => {
     await writeHistory(history);
     mainWindow?.webContents.send("chrome-storage-changed", {
@@ -185,16 +189,114 @@ ipcMain.handle("set-edited-files", async (_event, history) => {
     });
   });
 });
-ipcMain.handle("record-edited-file", async (_event, fileUrl, fileName) => {
+ipcMain.handle("record-opened-file", async (_event, fileUrl, fileName, filePath) => {
   return enqueueHistoryUpdate(async () => {
-    const history = (await readHistory()).filter(file => file.url !== fileUrl);
-    history.unshift({ url: fileUrl, name: fileName || path.basename(fileUrl), editedAt: Date.now() });
+    const fullPath = filePath || (() => {
+      try {
+        return fileURLToPath(fileUrl);
+      } catch {
+        return "";
+      }
+    })();
+    const history = (await readHistory()).filter(file => file.path !== fullPath || !fullPath);
+    history.unshift({
+      url: fileUrl,
+      name: fileName || path.basename(fullPath),
+      path: fullPath,
+      openedAt: Date.now()
+    });
     const limited = history.slice(0, 50);
     await writeHistory(limited);
     mainWindow?.webContents.send("chrome-storage-changed", {
       [HISTORY_KEY]: { newValue: limited }
     });
   });
+});
+ipcMain.handle("open-pdf-dialog", async () => {
+  const result = await dialog.showOpenDialog(mainWindow, {
+    title: "Open PDF",
+    properties: ["openFile", "multiSelections"],
+    filters: [{ name: "PDF documents", extensions: ["pdf"] }]
+  });
+  if (result.canceled) return { canceled: true };
+  for (const filePath of result.filePaths) {
+    sendToRenderer({
+      type: "add-shared-pdf",
+      fileUrl: pathToFileURL(filePath).href,
+      fileName: path.basename(filePath),
+      filePath
+    });
+  }
+  return { canceled: false, count: result.filePaths.length };
+});
+ipcMain.handle("open-pdf-path", async (_event, filePath) => {
+  if (!filePath || path.extname(filePath).toLowerCase() !== ".pdf") {
+    throw new Error("The previous file path is not a PDF.");
+  }
+  const stats = await fs.stat(filePath);
+  if (!stats.isFile()) throw new Error("The previous PDF no longer exists.");
+  sendToRenderer({
+    type: "add-shared-pdf",
+    fileUrl: pathToFileURL(filePath).href,
+    fileName: path.basename(filePath),
+    filePath
+  });
+  return { ok: true };
+});
+ipcMain.handle("clear-opened-files", async () => {
+  return enqueueHistoryUpdate(async () => {
+    await writeHistory([]);
+    mainWindow?.webContents.send("chrome-storage-changed", {
+      [HISTORY_KEY]: { newValue: [] }
+    });
+  });
+});
+ipcMain.on("native-pdf-drop", async (_event, filePaths) => {
+  try {
+    let opened = false;
+    for (const filePath of filePaths || []) {
+      if (path.extname(filePath).toLowerCase() !== ".pdf") continue;
+      const stats = await fs.stat(filePath);
+      if (!stats.isFile()) continue;
+      sendToRenderer({
+        type: "add-shared-pdf",
+        fileUrl: pathToFileURL(filePath).href,
+        fileName: path.basename(filePath),
+        filePath
+      });
+      opened = true;
+    }
+    if (opened && mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.show();
+      mainWindow.focus();
+    }
+  } catch (error) {
+    console.error("Could not open dropped PDF:", error);
+  }
+});
+ipcMain.handle("native-pdf-drop-buffer", async (_event, fileName, arrayBuffer) => {
+  if (!fileName.toLowerCase().endsWith(".pdf")) throw new Error("Only PDF files can be dropped.");
+  droppedFilesDirectory ||= await fs.mkdtemp(path.join(os.tmpdir(), "local-pdf-editor-"));
+  const filePath = path.join(
+    droppedFilesDirectory,
+    `${randomUUID()}-${path.basename(fileName)}`
+  );
+  await fs.writeFile(filePath, Buffer.from(arrayBuffer));
+  sendToRenderer({
+    type: "add-shared-pdf",
+    fileUrl: pathToFileURL(filePath).href,
+    fileName,
+    filePath
+  });
+  mainWindow?.show();
+  mainWindow?.focus();
+  return { ok: true };
+});
+app.on("before-quit", async () => {
+  if (!droppedFilesDirectory) return;
+  const directory = droppedFilesDirectory;
+  droppedFilesDirectory = undefined;
+  await fs.rm(directory, { recursive: true, force: true });
 });
 ipcMain.handle("close-document", () => {
   if (!mainWindow || mainWindow.isDestroyed()) return;

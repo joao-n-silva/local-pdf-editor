@@ -109,6 +109,66 @@ npm install
 npm start
 ```
 
+### Add the AppImage to Linux applications
+
+Build the AppImage first:
+
+```bash
+cd electron-app
+npm run dist
+cd ..
+```
+
+From the repository root, install it and its icon into the current user's
+local application directories:
+
+```bash
+mkdir -p "$HOME/.local/bin"
+cp electron-app/dist/Local-PDF-Editor-0.1.0-x86_64.AppImage \
+  "$HOME/.local/bin/local-pdf-editor.AppImage"
+chmod +x "$HOME/.local/bin/local-pdf-editor.AppImage"
+
+mkdir -p "$HOME/.local/share/icons/hicolor/512x512/apps"
+cp electron-app/build/icon.png \
+  "$HOME/.local/share/icons/hicolor/512x512/apps/local-pdf-editor.png"
+```
+
+Create the desktop launcher:
+
+```bash
+mkdir -p "$HOME/.local/share/applications"
+cat > "$HOME/.local/share/applications/local-pdf-editor.desktop" <<'EOF'
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Local PDF Editor
+Comment=View and annotate PDF files
+Exec=/home/USER/.local/bin/local-pdf-editor.AppImage %F
+Icon=local-pdf-editor
+Terminal=false
+Categories=Office;Viewer;
+MimeType=application/pdf;
+StartupWMClass=local-pdf-editor
+EOF
+```
+
+Replace `/home/USER` in the `.desktop` file with the output of:
+
+```bash
+echo "$HOME"
+```
+
+Then refresh the desktop database:
+
+```bash
+update-desktop-database "$HOME/.local/share/applications"
+gtk-update-icon-cache -f -t "$HOME/.local/share/icons/hicolor" 2>/dev/null || true
+```
+
+The **Local PDF Editor** application should now appear in the desktop
+application list. Log out and back in if the icon or launcher is not shown
+immediately.
+
 ## Dependencies
 
 - PDF.js 6.5.438 (Apache-2.0) is bundled in `extension/pdfjs`. Its

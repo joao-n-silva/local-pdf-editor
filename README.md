@@ -7,6 +7,17 @@ Local PDF Editor is built around PDF.js and focuses on practical annotation
 work: stylus drawing, highlighting, comments, sticky notes, signatures and
 document organization in a shared tabbed workspace.
 
+> [!IMPORTANT]
+> **Development transparency**
+>
+> - This application was developed entirely with GitHub Copilot.
+> - The code has not been manually reviewed by the project owner.
+> - The application is used daily by the project owner on Debian Linux.
+> - The Windows version has not been thoroughly tested.
+>
+> Use the releases with appropriate caution, keep backups of important PDFs,
+> and report problems through the issue tracker.
+
 ## Downloads
 
 | Platform | Package |

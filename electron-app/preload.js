@@ -93,6 +93,7 @@ const chromeApi = {
 
 contextBridge.exposeInMainWorld("electronEditor", {
   isDesktop: true,
+  appVersion: () => ipcRenderer.invoke("get-app-version"),
   chrome: chromeApi,
   openFiles: () => ipcRenderer.invoke("open-pdf-dialog"),
   openPath: filePath => ipcRenderer.invoke("open-pdf-path", filePath),

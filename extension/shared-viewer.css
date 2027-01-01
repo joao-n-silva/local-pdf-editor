@@ -127,6 +127,14 @@ body.dragging-file::after {
   display: none;
 }
 
+#library-version {
+  max-width: 900px;
+  padding: 2px 0 16px;
+  color: #5f6368;
+  font-size: 12px;
+  text-align: end;
+}
+
 #library h1 {
   margin: 0;
   font-size: 26px;

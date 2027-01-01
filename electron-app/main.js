@@ -169,6 +169,7 @@ ipcMain.on("get-extension-url-sync", (event, relativePath) => {
   event.returnValue = pathToFileURL(path.join(EXTENSION_ROOT, relativePath || "")).href;
 });
 ipcMain.handle("get-window-state", () => windowState());
+ipcMain.handle("get-app-version", () => app.getVersion());
 ipcMain.handle("set-window-state", (_event, update) => {
   if (!mainWindow || mainWindow.isDestroyed()) throw new Error("The application window is unavailable.");
   if (update.state === "fullscreen") {

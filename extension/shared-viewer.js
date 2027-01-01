@@ -371,6 +371,11 @@ if (window.electronEditor?.isDesktop) {
 
 (async () => {
   openHistory = (await browserApi.storage.local.get(HISTORY_KEY))[HISTORY_KEY] || [];
+  const version = window.electronEditor?.isDesktop
+    ? await window.electronEditor.appVersion()
+    : browserApi.runtime.getManifest?.().version || "";
+  document.getElementById("library-version").textContent =
+    version ? `Version ${version}` : "";
   const initialFile = new URL(location.href).searchParams.get("localFile");
   if (initialFile) addDocument(initialFile);
   else setLibraryActive(true);
